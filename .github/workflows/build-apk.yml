@@ -1,4 +1,5 @@
 
+
 name: Build CART3R GAME SPACE
 
 on:
@@ -16,15 +17,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project
-        run: |
-          unzip -o CART3R_GAME_SPACE_source.zip -d project
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Extract project
+        run: unzip -o CART3R_GAME_SPACE_source.zip -d project
+
+      - name: Fix JVM target
+        working-directory: project
+        run: |
+          sed -i 's/VERSION_1_8/VERSION_17/g' app/build.gradle.kts
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
