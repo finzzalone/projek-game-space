@@ -1,5 +1,6 @@
 
 
+
 name: Build CART3R GAME SPACE
 
 on:
@@ -38,7 +39,16 @@ jobs:
 
       - name: Build APK
         working-directory: project
-        run: gradle assembleDebug
+        run: |
+          cat > /tmp/java17.init.gradle <<'EOF'
+          allprojects {
+              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+                  sourceCompatibility = '17'
+                  targetCompatibility = '17'
+              }
+          }
+          EOF
+          gradle assembleDebug --init-script /tmp/java17.init.gradle
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
