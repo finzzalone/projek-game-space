@@ -1,6 +1,3 @@
-
-
-
 name: Build CART3R GAME SPACE
 
 on:
@@ -27,29 +24,21 @@ jobs:
       - name: Extract project
         run: unzip -o CART3R_GAME_SPACE_source.zip -d project
 
-      - name: Fix Java and Kotlin JVM targets
+      - name: Fix Java target
         working-directory: project
         run: |
           python3 - <<'PY'
           from pathlib import Path
-
           p = Path("app/build.gradle.kts")
           s = p.read_text()
-          s += """
-          
-          android {
-              compileOptions {
+          s = s.replace(
+              '    defaultConfig {',
+              '''    compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_17
                   targetCompatibility = JavaVersion.VERSION_17
               }
-          }
-          
-          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          }
-          """
+              defaultConfig {'''
+          )
           p.write_text(s)
           PY
 
